@@ -1,0 +1,90 @@
+package com.gabriel.draw.controller;
+
+import com.gabriel.draw.model.Line;
+import com.gabriel.drawfx.DrawMode;
+import com.gabriel.drawfx.ShapeMode;
+import com.gabriel.draw.view.DrawingView;
+import com.gabriel.drawfx.service.AppService;
+import com.gabriel.drawfx.model.Shape;
+import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
+import com.gabriel.draw.model.Ellipse;
+import com.gabriel.draw.model.Rectangle;
+
+public class DrawingController  implements MouseListener, MouseMotionListener {
+    private Point end;
+    final private DrawingView drawingView;
+
+    Shape currentShape;
+    AppService appService;
+     public DrawingController(AppService appService, DrawingView drawingView){
+       this.appService = appService;
+         this.drawingView = drawingView;
+         drawingView.addMouseListener(this);
+         drawingView.addMouseMotionListener(this);
+         appService.setDrawMode(DrawMode.Idle);
+         // appService.setShapeMode(ShapeMode.Line);
+         // appService.setShapeMode(ShapeMode.Ellipse);
+          appService.setShapeMode(ShapeMode.Rectangle);
+     }
+    @Override
+    public void mouseClicked(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mousePressed(MouseEvent e) {
+        Point start;
+        if(appService.getDrawMode() == DrawMode.Idle) {
+            start = e.getPoint();
+
+            if(appService.getShapeMode() == ShapeMode.Line) {
+                currentShape = new Line(start, start);
+            } else if (appService.getShapeMode() == ShapeMode.Ellipse) {
+                currentShape = new Ellipse(start, start);
+            } else if (appService.getShapeMode() == ShapeMode.Rectangle) {
+                currentShape = new Rectangle(start, start);
+            }
+
+            currentShape.getRendererService().render(drawingView.getGraphics(), currentShape, false);
+            appService.setDrawMode(DrawMode.MousePressed);
+        }
+    }
+
+    @Override
+    public void mouseReleased(MouseEvent e) {
+         if(appService.getDrawMode() == DrawMode.MousePressed){
+             end = e.getPoint();
+             currentShape.setEnd(end);
+             appService.create(currentShape);
+             appService.setDrawMode(DrawMode.Idle);
+         }
+    }
+
+    @Override
+    public void mouseEntered(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseExited(MouseEvent e) {
+
+    }
+
+    @Override
+    public void mouseDragged(MouseEvent e) {
+        if(appService.getDrawMode() == DrawMode.MousePressed) {
+            end = e.getPoint();
+            currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+            appService.scale(currentShape,end);
+            currentShape.getRendererService().render(drawingView.getGraphics(), currentShape,true );
+        }
+    }
+
+    @Override
+    public void mouseMoved(MouseEvent e) {
+
+    }
+}
